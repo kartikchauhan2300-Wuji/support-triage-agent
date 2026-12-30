@@ -182,6 +182,8 @@ python tests/live_check.py       # live scenarios; stop server.py first; rewrite
 
 Results are in [TEST_LOG.md](TEST_LOG.md).
 
+**You can check the test log yourself** by running these commands with your own Gemini key. The offline tests should all pass. The live scenarios call a real model, so their results can differ from run to run.
+
 ## Development note
 
 This project was built with AI assistance.

@@ -4,6 +4,25 @@ An AI support agent for an online store. A customer describes a problem, and the
 
 It is a Python rebuild of my first version, [n8n-MCP](https://github.com/kartikchauhan2300-Wuji/n8n-MCP), which was built entirely in n8n.
 
+## Live demo
+
+**[Try it here](https://support-triage-agent-kartik.streamlit.app/)**. Use made-up details only: your messages go to Google's Gemini API, and no real email is sent.
+
+**Usage limits**
+
+- **2 uses per visitor.** A use is a request where the agent runs tools.
+- At most 6 messages per visitor, and 500 characters per message.
+- At most 40 messages a day across all visitors.
+- The free-tier quota can run out sooner.
+- The app sleeps when idle, so it may take a minute to wake.
+
+**Token expiry**
+
+| Where | Token lasts | Who issues it |
+|---|---|---|
+| Live demo | 5 minutes, issued for each message | The app, automatically |
+| Running it yourself | 12 hours | You, with `python issue_token.py` |
+
 ## How it works
 
 ```text

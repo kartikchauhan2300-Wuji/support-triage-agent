@@ -1,0 +1,15 @@
+[server]
+# Local only: the approval page has no login.
+address = "127.0.0.1"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Hides the Deploy button and developer options.
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2f5bea"
+baseRadius = "medium"

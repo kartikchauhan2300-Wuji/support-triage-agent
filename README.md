@@ -39,6 +39,52 @@ For delayed orders, priority follows the delay:
 
 Other problems, such as damage, are rated by the model.
 
+## Authentication token
+
+The agent must present a token before the MCP server will run any tool.
+
+1. Run `python issue_token.py`. The first time, it creates a signing secret in `.env.server`. Each time, it writes a new token to `.env` as `MCP_TOKEN`.
+2. Start the server. The agent sends the token with every request, so there is nothing to copy by hand.
+3. **The token expires after 12 hours.** After that the server answers `401 Unauthorized`. Run `python issue_token.py` again; you do not need to restart anything.
+
+To issue a narrower or shorter token:
+
+```powershell
+python issue_token.py --hours 1 --scopes tickets:write
+```
+
+| Permission | Allows |
+|---|---|
+| `tickets:write` | `create_ticket` |
+| `ops:notify` | `notify_ops` |
+| `email:request` | `send_customer_email` |
+
+Never commit `.env` or `.env.server`.
+
+## Demo mode
+
+A version that is safe to host publicly. In it:
+
+- Each visitor gets their own temporary tickets and emails, held in memory.
+- No email is sent. Messages appear in an inbox inside the app.
+- Each visitor gets **2 uses** (requests where the agent runs tools), and at most 6 messages. There is also a daily cap for all visitors.
+- The MCP server runs inside the app, and issues each visitor a token that lasts 5 minutes. You do not run `issue_token.py`.
+
+Try it locally:
+
+```powershell
+streamlit run app.py --server.address 127.0.0.1 -- --demo
+```
+
+To host it on Streamlit Community Cloud, choose Python 3.13 and add these secrets:
+
+```toml
+GEMINI_API_KEY = "your key, from a project without billing"
+DEMO_MODE = "1"
+```
+
+The per-visitor limit resets if the page is reloaded, and the daily cap resets if the app restarts. The free-tier quota is the final limit.
+
 ## What changed from the first version
 
 | | First version (n8n) | This version |
@@ -104,7 +150,7 @@ In a second terminal:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-streamlit run app.py
+streamlit run app.py --server.address 127.0.0.1
 ```
 
 ## Tests

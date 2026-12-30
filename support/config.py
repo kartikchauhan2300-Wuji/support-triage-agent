@@ -6,6 +6,7 @@ Secrets are split between two files on purpose:
 """
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -20,8 +21,12 @@ DATA_DIR = ROOT / "data"
 TICKETS_FILE = DATA_DIR / "tickets.xlsx"
 OUTBOX_FILE = DATA_DIR / "outbox.json"
 
+# The public demo: per-visitor data, no real email, usage limits.
+# Turn on with DEMO_MODE=1, or locally with: streamlit run app.py -- --demo
+DEMO_MODE = os.getenv("DEMO_MODE", "").lower() in ("1", "true") or "--demo" in sys.argv
+
 MCP_HOST = "127.0.0.1"
-MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
+MCP_PORT = int(os.getenv("MCP_PORT", "8770" if DEMO_MODE else "8000"))
 MCP_URL = f"http://{MCP_HOST}:{MCP_PORT}/mcp"
 
 TOKEN_ISSUER = f"http://{MCP_HOST}:{MCP_PORT}"

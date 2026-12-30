@@ -1,6 +1,5 @@
-[server]
-# Local only: the approval page has no login.
-address = "127.0.0.1"
+# The address is set on the command line, so that a host can choose its own.
+# app.py refuses to run local mode unless it is bound to this computer.
 
 [browser]
 gatherUsageStats = false
@@ -8,6 +7,8 @@ gatherUsageStats = false
 [client]
 # Hides the Deploy button and developer options.
 toolbarMode = "minimal"
+# Visitors never see tracebacks, which could reveal details of the setup.
+showErrorDetails = "none"
 
 [theme]
 base = "light"

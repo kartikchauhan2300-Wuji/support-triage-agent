@@ -62,11 +62,14 @@ async def _call_tool(client: Client, name: str, args: dict, history: list) -> di
     return {"status": "failed" if result.is_error else "ok", "message": text or json.dumps(None)}
 
 
-async def run_turn(message: str, history: list) -> Turn:
-    """Handle one customer message. `history` is the previous Turn.history, or an empty list."""
+async def run_turn(message: str, history: list, token: str | None = None) -> Turn:
+    """Handle one customer message. `history` is the previous Turn.history, or an empty list.
+
+    `token` is passed by the demo, which issues one per visitor. Otherwise it is read from .env.
+    """
     load_dotenv(config.ENV_FILE, override=True)  # picks up a newly issued token
     api_key = os.getenv("GEMINI_API_KEY")
-    token = os.getenv("MCP_TOKEN")
+    token = token or os.getenv("MCP_TOKEN")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is missing from .env")
     if not token:

@@ -24,7 +24,7 @@ A Python rebuild of an n8n support agent. A Gemini model handles a customer mess
 3. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
 4. Issue a token (valid 12 hours): `python issue_token.py`
 5. Start the server: `python server.py`
-6. In a second terminal, start the interface: `streamlit run app.py`
+6. In a second terminal, start the interface: `streamlit run app.py --server.address 127.0.0.1`
 
 ## Differences from the n8n version
 

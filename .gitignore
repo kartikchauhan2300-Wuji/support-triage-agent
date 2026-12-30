@@ -1,5 +1,6 @@
 .env
 .env.server
+.streamlit/secrets.toml
 .venv/
 .idea/
 .claude/

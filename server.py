@@ -10,7 +10,8 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
 
-from support import auth, config, mailer, tickets, validation
+from support import auth, config, validation
+from support.stores import store_for
 
 
 def _allowed(scope: str) -> bool:
@@ -26,10 +27,15 @@ def _forbidden(scope: str) -> dict[str, str]:
     return _result("failed", f"This token does not have the {scope} permission.")
 
 
-def build_server() -> MCPServer:
+def _store():
+    """The caller's data. The id comes from the verified token, never from the model."""
+    return store_for(get_access_token().subject)
+
+
+def build_server(secret: str | None = None) -> MCPServer:
     server = MCPServer(
         "support-tools",
-        token_verifier=auth.JWTVerifier(auth.load_secret()),
+        token_verifier=auth.JWTVerifier(secret or auth.load_secret()),
         auth=AuthSettings(
             issuer_url=config.TOKEN_ISSUER,
             resource_server_url=config.MCP_URL,
@@ -54,7 +60,7 @@ def build_server() -> MCPServer:
         except validation.InvalidInput as error:
             return _result("invalid_input", str(error))
         try:
-            ticket_id, in_workbook = await anyio.to_thread.run_sync(tickets.add_ticket, ticket)
+            ticket_id, in_workbook = await anyio.to_thread.run_sync(_store().add_ticket, ticket)
         except (OSError, TimeoutError):
             return _result("failed", "The ticket could not be saved.")
         message = f"Ticket {ticket_id} created for order {ticket['order_id']}."
@@ -79,9 +85,7 @@ def build_server() -> MCPServer:
             return _result("invalid_input", str(error))
         subject = f"{alert['severity'].upper()} support alert {alert['order_id']}"
         try:
-            await anyio.to_thread.run_sync(
-                mailer.send, mailer.ALERT_ADDRESS, mailer.OPS_ADDRESS, subject, alert["message"]
-            )
+            await anyio.to_thread.run_sync(_store().send_ops, subject, alert["message"])
         except (OSError, smtplib.SMTPException):
             return _result("failed", "The alert email could not be sent.")
         return _result("ok", "The operations team was emailed.")
@@ -102,7 +106,7 @@ def build_server() -> MCPServer:
         except validation.InvalidInput as error:
             return _result("invalid_input", str(error))
         try:
-            item_id = await anyio.to_thread.run_sync(mailer.queue_customer_email, email)
+            item_id = await anyio.to_thread.run_sync(_store().queue_email, email)
         except (OSError, TimeoutError):
             return _result("failed", "The email could not be queued.")
         return _result("pending_approval", f"Email {item_id} is waiting for human approval. It has not been sent.")
